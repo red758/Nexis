@@ -62,6 +62,7 @@ export const DataContext=({children})=>{
     const logout=useCallback(()=>{
         localStorage.removeItem('nexis_token');
         setCurrentUser(null);
+        setMyOrg([]);
     },[]);
 
     const userPackage=useMemo(()=>{

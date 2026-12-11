@@ -1,6 +1,6 @@
 ﻿import { useContext } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthContext } from './context/DataContext';
+import { UserContext } from './context/DataContext';
 import AuthPage from './pages/AuthPage';
 import DashboardPage from './pages/DashboardPage';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -8,7 +8,7 @@ import HomePage from './pages/HomePage';
 import OrganizationPage from './pages/OrganizationPage';
 
 function App() {
-  const { currentUser, loading } = useContext(AuthContext);
+  const { currentUser, loading } = useContext(UserContext);
 
   if (loading) {
     return (
@@ -38,7 +38,7 @@ function App() {
 
        {/* THE PROJECT DASHBOARD (Now requires a Project ID in the URL!) */}
         <Route 
-          path="/org/:orgId" 
+          path="/home/org/:orgId" 
           element={
             <ProtectedRoute>
               <OrganizationPage />
@@ -47,7 +47,7 @@ function App() {
         />
 
         <Route 
-          path="/project/:projectId" 
+          path="/home/org/:orgId/project/:projectId" 
           element={
             <ProtectedRoute>
               <DashboardPage />

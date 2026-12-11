@@ -1,11 +1,11 @@
 ﻿import {useState, useEffect, useContext, useRef} from 'react';
 import axios from 'axios';
 import RoleGuard from './RoleGuard';
-import {AuthContext} from '../context/DataContext';
+import {UserContext} from '../context/DataContext';
 
 export default function ProjectAssets({projectId}) {
 
-  const {currentUser}=useContext(AuthContext);
+  const {currentUser}=useContext(UserContext);
   //const orgId = currentUser?.organization?._id || currentUser?.organization;
   
   const token = currentUser?.token || localStorage.getItem('nexis_token');

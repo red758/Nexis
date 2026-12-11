@@ -1,36 +1,43 @@
 import { useState, useEffect, useContext } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
-import { AuthContext } from '../context/DataContext';
+import { UserContext, ActionsContext } from '../context/DataContext';
 
 export default function OrganizationPage() {
-  const { currentUser, logout } = useContext(AuthContext);
+  const { currentUser } = useContext(UserContext);
+  console.log("This is currentUser from context at homepage: ", currentUser);
+  const { logout } = useContext(ActionsContext);
   
   const navigate = useNavigate();
   
-  // 1. Grab the Organization ID from the URL
+  //Grab the Organization ID from the URL
   const { orgId } = useParams();
 
   const [projects, setProjects] = useState([]);
   const [newProjectName, setNewProjectName] = useState('');
   const [isLoading, setIsLoading] = useState(true);
 
-  // 2. Find THIS specific organization inside the user's memberships array
-  const currentMembership = currentUser?.memberships?.find(
+  //Find THIS specific organization inside the user's memberships array
+  const currentMembership = currentUser.memberships.find(
     (m) => m.organization._id === orgId || m.organization === orgId
   );
+  console.log("This is currentMembership found at Organization page: ",currentMembership);
 
-  // 3. Extract the exact name and role for the Navbar!
+  //Extract the exact name and role for the Navbar!
   const orgName = currentMembership?.organization?.name || "Workspace";
   const userRole = currentMembership?.role || "guest";
 
   useEffect(() => {
     if (!orgId) return;
+    console.log("This is orgId used to fetch project: ", orgId);
 
     const fetchProjects = async () => {
       try {
+        console.log("Request received to fetch Projects");
         const response = await axios.get(`http://localhost:5000/api/projects/org/${orgId}`);
+        console.log("These are the fetched projects: ", response.data);
         setProjects(response.data);
+
       } catch (error) {
         console.error("Failed to load projects: ", error);
       } finally {
@@ -43,6 +50,9 @@ export default function OrganizationPage() {
 
   // Create a new project (Only Admin can make)
   const handleCreateProject = async (e) => {
+
+    console.log("Requets received to add a new project");
+
     e.preventDefault();
     if (!newProjectName.trim()) return;
 
@@ -50,11 +60,14 @@ export default function OrganizationPage() {
       const response = await axios.post('http://localhost:5000/api/projects', {
         name: newProjectName,
         organizationId: orgId,
-        assignedMembers: [currentUser._id]
+        assignedMembers: currentUser._id
       });
+
+      console.log("This is the response after adding new project: ", response.data);
 
       setProjects([...projects, response.data]);
       setNewProjectName('');
+
     } catch (error) {
       console.error("Failed to create project: ", error);
       alert("Error creating project. Are you an Admin?");
@@ -92,6 +105,9 @@ export default function OrganizationPage() {
           <p className="text-sm font-medium text-slate-600 hidden sm:block">
             Welcome, <span className="text-slate-900 font-bold">{currentUser.name}</span>
           </p>
+          <button onClick={moveBack} className="px-4 py-2 text-sm font-medium text-slate-600 border border-slate-200 hover:bg-slate-100 rounded-md transition-colors">
+            Back to Organizations
+          </button>
           <button onClick={logout} className="px-4 py-2 text-sm font-medium text-slate-600 border border-slate-200 hover:bg-slate-100 rounded-md transition-colors">
             Logout
           </button>
@@ -147,7 +163,7 @@ export default function OrganizationPage() {
             projects.map((project) => (
               <div 
                 key={project._id} 
-                onClick={() => navigate(`/project/${project._id}`)} 
+                onClick={() => navigate(`project/${project._id}`)} 
                 className="bg-white rounded-2xl border border-slate-200 p-8 shadow-sm hover:shadow-lg hover:border-slate-300 transition-all cursor-pointer group flex flex-col justify-between h-[200px] relative overflow-hidden"
               >
                 {/* Decorative top accent line */}

@@ -1,14 +1,20 @@
-import {useState, useEffect, useContext, useRef} from 'react';
+import { useState, useEffect, useContext, useRef } from 'react';
 import axios from'axios';
-import {AuthContext} from '../context/DataContext';
+import { UserContext } from '../context/DataContext';
+import { useParams } from 'react-router-dom';
 
 export default function ChatTab({socket, projectId}){
-  const {currentUser} = useContext(AuthContext);
+  const {currentUser} = useContext(UserContext);
+  console.log("This is user data from context: ", currentUser);
   //const orgId=currentUser?.organization?._id || currentUser?.organization;
 
   const [messages, setMessages]=useState([]);
   const [newMessage, setNewMessage]=useState('');
   const [isLoading, setIsLoading]=useState(true);
+
+  const { orgId }=useParams();
+  const currentMembership=currentUser.memberships.find((m)=>m.organization._id==orgId)
+  console.log("This is currentMembership from Chat tab: ",currentMembership);
 
   //pointer at ghost div to auto scroll to the bottom of chat
   const messagesEndRef=useRef(null);
@@ -18,10 +24,10 @@ export default function ChatTab({socket, projectId}){
   };
 
   useEffect(()=>{
-    console.log("1. CHAT TAB OPENED. ProjectId:", projectId, "Socket:", socket?.id);
+    console.log("CHAT TAB OPENED. ProjectId:", projectId, "Socket:", socket?.id);
 
     if (!projectId || !socket) {
-      console.log("❌ Missing Project ID or Socket. Fetch aborted.");
+      console.log("Missing Project ID or Socket. Fetch aborted.");
       return;
     }
 
@@ -32,11 +38,11 @@ export default function ChatTab({socket, projectId}){
     //asking for history
     const fetchMessages=async ()=>{
       try{
-        console.log(`2. Asking backend for messages at /api/chat/${projectId}...`);
+        console.log('Asking for messages');
 
         const response=await axios.get(`http://localhost:5000/api/chat/${projectId}`);
         
-        console.log("3. Backend replied with data:", response.data);
+        console.log("This is the response for messages: ", response.data);
         
         if(isMounted){
           setMessages(response.data);
@@ -107,7 +113,7 @@ export default function ChatTab({socket, projectId}){
             <span className="text-xl">Team Chat</span>
           </h3>
           <p className="text-xs text-slate-500 mt-1">
-            Real-time communication for {currentUser.organization.name}
+            Real-time communication for {currentMembership.organization.name}
           </p>
         </div>
       </div>
@@ -157,15 +163,15 @@ export default function ChatTab({socket, projectId}){
 
         {/*Input Area*/}
         <div className="p-4 bg-white border-t border-slate-200">
-          <form onSubmit={handleSendMessage} className="flex gap-3">
+          <form onSubmit={handleSendMessage} className="flex gap-3 grid grid-cols-3">
             <input
               type="text"
               value={newMessage}
               onChange={(e)=>setNewMessage(e.target.value)}
               placeholder="Type your message..."
-              className="flex-1 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all text-sm"
+              className="flex-1 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all text-sm col-span-2"
             />
-            <button type="submit" disabled={!newMessage.trim()} className="px-6 py-2.5 bg-slate-900 text-white  font-medium text-sm rounded-lg hover:bg-slate-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+            <button type="submit" disabled={!newMessage.trim()} className=" px-6 py-2.5 bg-slate-900 text-white font-medium text-sm rounded-lg hover:bg-slate-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
               Send
             </button>
           </form>

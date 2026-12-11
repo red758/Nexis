@@ -1,9 +1,9 @@
 ﻿import { useContext } from 'react';
 import { Navigate } from 'react-router-dom';
-import { AuthContext } from '../context/DataContext';
+import { UserContext } from '../context/DataContext';
 
 export default function ProtectedRoute({ children }) {
-  const { currentUser, loading } = useContext(AuthContext);
+  const { currentUser, loading } = useContext(UserContext);
 
   if (loading) return null;
 

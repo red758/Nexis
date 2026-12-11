@@ -1,14 +1,17 @@
 import { useContext, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AuthContext } from '../context/DataContext';
+import { UserContext, ActionsContext, OrgContext } from '../context/DataContext';
 import axios from "axios";
 
 export default function HomePage() {
-  const { currentUser, logout } = useContext(AuthContext);
+  const { currentUser } = useContext(UserContext);
+  console.log("This is currentUser from context at homepage: ", currentUser);
+  const { logout } = useContext(ActionsContext);
+  const {myOrg, setMyOrg} = useContext(OrgContext);
+
   const navigate = useNavigate();
 
   const [orgName, setOrgName]=useState("");
-  const [existingOrg, setExistingOrg]=useState([]);
 
   // Handle clicking on an organization card
   const handleEnterOrganization = (orgId) => {
@@ -17,7 +20,7 @@ export default function HomePage() {
     // Save this as the "Active" org so our Axios Interceptor (Bouncer) knows where we are!
     localStorage.setItem('nexis_active_org', orgId);
     
-    navigate(`/org/${orgId}`);
+    navigate(`org/${orgId}`);
   };
 
   console.log("this is current user from context: ", currentUser);
@@ -47,7 +50,7 @@ export default function HomePage() {
   }*/
   useEffect(()=>{
     console.log("setting user data to state: ",currentUser.memberships);
-    setExistingOrg(currentUser.memberships);
+    setMyOrg(currentUser.memberships);
 
   },[])
 
@@ -76,7 +79,7 @@ export default function HomePage() {
 
       console.log("This is the response from creating a new Org: ", response.data);   
       
-      setExistingOrg([...existingOrg, response.data.orgAdd])
+      setMyOrg([...myOrg, response.data.orgAdd])
 
     }catch(error){
       console.log("Error creating organization: ",error);
@@ -84,7 +87,8 @@ export default function HomePage() {
       else if (error.request) console.log("No response received. Network/CORS issue suspected.");
     }
   }
-    console.log("These are all the orgs: ", existingOrg);
+    console.log("These are all the orgs in context: ", myOrg);
+
   return (
     <div className="min-h-screen bg-slate-50 font-sans text-slate-900 flex flex-col">
       {/* MINIMALIST HEADER */}
@@ -139,14 +143,14 @@ export default function HomePage() {
 
         {/* ORGANIZATIONS GRID */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {existingOrg.length === 0 ? (
+          {myOrg.length === 0 ? (
             <div className="col-span-full text-center py-20 bg-white border border-slate-200 rounded-2xl shadow-sm">
               <span className="text-4xl mb-4 block">📭</span>
               <h3 className="text-lg font-bold">No Organizations</h3>
               <p className="text-slate-500 text-sm">You haven't joined any workspaces yet.</p>
             </div>
           ) : (
-            existingOrg.map((Org) => (
+            myOrg.map((Org) => (
               <div 
                 key={Org.organization._id} 
                 onClick={() => handleEnterOrganization(Org.organization._id)} 

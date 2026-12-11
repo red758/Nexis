@@ -1,23 +1,25 @@
 ﻿import { useState, useEffect, useContext } from 'react';
 import axios from 'axios';
 import { io } from 'socket.io-client';
-import { AuthContext } from '../context/DataContext';
+import { UserContext, ActionsContext, OrgContext } from '../context/DataContext';
 import Navbar from '../components/Navbar';
 import TabBar from '../components/TabBar';
 import OverviewTab from '../components/OverviewTab';
 import TasksTab from '../components/TasksTab';
 import ChatTab from '../components/ChatTab';
 import DocumentsTab from '../components/DocumentsTab';
-import {useNavigate} from 'react-router-dom';
-import {useParams} from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 
 const socket = io('http://localhost:5000');
 
 export default function DashboardPage() {
-  const { currentUser, logout } = useContext(AuthContext);
+  const { currentUser } = useContext(UserContext);
+  console.log("This is the current user from context at dashboard: ",currentUser);
+  const { logout } = useContext(ActionsContext);
 
-  const {projectId}=useParams();
-  
+  const {orgId, projectId}=useParams();
+
   const [activeTab, setActiveTab] = useState('overview');
   
   const [project, setProject] = useState(null);
@@ -36,10 +38,14 @@ export default function DashboardPage() {
   //const orgId = currentUser?.organization?._id || currentUser?.organization;
 
   const fetchTasks = async () => {
-    try {
+    console.log("Fetching of tasks started");
+
+    try{
       const response = await axios.get(`http://localhost:5000/api/tasks/${projectId}`);
+      console.log("This is the response for task data: ", response.data);
+      
       setTasks(response.data);
-    } catch (error) {
+    } catch(error) {
       console.error('Error fetching tasks: ', error);
     }
   };
@@ -51,7 +57,7 @@ export default function DashboardPage() {
         groupBy: type,
       });
       setQueryResults(response.data);
-    } catch (error) {
+    } catch(error){
       console.error('Error running query: ', error);
     }
   };
@@ -61,10 +67,15 @@ export default function DashboardPage() {
     if(!projectId) return;
 
     const fetchProjectDetails=async()=>{
+
+      compare.log("Fetching of project details started");
       try{
         const response=await axios.get(`http://localhost:5000/api/projects/${projectId}`);
+
+        console.log("This response for data of selected project: ", response.data);
         setProject(response.data);
         setProjectBrief(response.data.projectBrief);
+
       }catch(error){
         console.error("Failed to load project details: ",error)
       }
@@ -153,8 +164,11 @@ export default function DashboardPage() {
 
   const handleSaveBrief = async () => {
     try {
+      console.log("Request received for updating project brief");
+
       await axios.put(`http://localhost:5000/api/user/projects/${projectId}/brief`, { projectBrief });
       setIsEditingBrief(false);
+      
       alert('Project brief saved successfully');
     } catch (error) {
       console.error('Error saving brief: ', error);
@@ -169,7 +183,7 @@ export default function DashboardPage() {
 
   const navigate=useNavigate();
   const handleBack= ()=>{
-    navigate('/');
+    navigate(`/home/org/${orgId}`);
   }
 
   return (

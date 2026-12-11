@@ -5,19 +5,18 @@ const {requireRole} = require('../middleware/auth');
 
 router.post('/', requireRole(['admin']), async(req,res)=>{
     try{
+        console.log("Request received to add projects");
+        
         const {name, organizationId, assignedMembers}=req.body;
-
-        const members=assignedMembers || [];
-
-        if(!members.includes(req.user.userId)){
-            members.push(req.user.userId)
-        }
+        console.log("These are input data: ", name, " : ", organizationId," : ", assignedMembers );
 
         const newProject=await Project.create({
             name,
             organization: organizationId,
-            assignedMembers: members
+            assignedMembers: assignedMembers
         });
+
+        console.log("This is the new project created: ", newProject);
         res.status(201).json(newProject)
     }catch(error){
         console.error("Create Project Error:",error)
@@ -25,23 +24,30 @@ router.post('/', requireRole(['admin']), async(req,res)=>{
     }
 });
 
-router.get('/org/:orgId', async(req,res)=>{
+router.get('/org/:orgId',requireRole(['admin','developer','client']), async(req,res)=>{
     try{
-        const {orgId}=req.params.orgId;
+        console.log("Request received to fetch projects");
+
+        const orgId=req.params.orgId;
         const userId=req.user.userId;
-        const role=req.user.role;
+        const role=req.user.activeRole;
+
+        console.log("These are the data for fetching: ", orgId," : ", userId," : ", role);
 
         let projects;
 
         if(role=='admin'){
+            console.log("Role is found to be admin");
             projects=await Project.find({organization: orgId}).populate('assignedMembers','name role');
         } else{
+            console.log("Role is not found as admin")
             projects=await Project.find({
                 organization:orgId,
                 assignedMembers:userId
             }).populate('assignedMembers','name role');
         } 
 
+        console.log("These are the projects: ",projects)
         res.status(200).json(projects);
     } catch(error){
         console.error("Fetch Projects Error: ", error);

@@ -22,7 +22,7 @@ const userSchema= new mongoose.Schema({
             default:'client'
         }
     
-    }, {_id:false} ],
+    }, { _id:false } ],
    
     createdAt:{type:Date, default:Date.now}
 })
